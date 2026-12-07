@@ -19,6 +19,18 @@ import { jsonLd, seo } from "@/lib/seo";
 const latestQ = postsQuery({ limit: 10 });
 const featuredQ = postsQuery({ featured: true, limit: 3 });
 
+const workspaceImage = {
+  id: 0,
+  url: absoluteUrl("/images/editorial-workspace-1024.webp"),
+  width: 1024,
+  height: 682,
+  alt: "A workstation displaying application code and a hotel operations dashboard",
+  srcset: [480, 800, 1024]
+    .map((width) => `/images/editorial-workspace-${width}.webp ${width}w`)
+    .join(", "),
+  variants: [],
+};
+
 export const Route = createFileRoute("/")({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
@@ -31,6 +43,7 @@ export const Route = createFileRoute("/")({
       title: "Hotel Technology & Web Development | ITServiceLK Blog",
       description: SITE_DESCRIPTION,
       path: "/",
+      image: workspaceImage,
     }),
     scripts: [
       jsonLd({
@@ -94,22 +107,37 @@ function Home() {
 
   return (
     <SiteShell>
-      <header className="editorial-masthead">
-        <div className="masthead-blueprint" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="container-blog relative py-12 sm:py-16">
-          <h1 className="max-w-[19ch] text-4xl font-extrabold leading-[1.04] sm:text-6xl">
-            Hotel Technology &amp; Web Development
-          </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-200 sm:text-lg">
-            Practical guides on hotel systems and custom software from Sri Lanka.
-          </p>
-          <Link to="/articles" className="editorial-text-link mt-5 text-teal-200">
-            Browse articles <ArrowRight className="size-4" aria-hidden />
-          </Link>
+      <header className="editorial-masthead editorial-home-hero">
+        <div className="editorial-pattern" aria-hidden="true" />
+        <div className="container-blog relative grid items-center gap-6 py-10 sm:gap-8 sm:py-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:py-14">
+          <div className="min-w-0">
+            <h1 className="editorial-hero-title font-extrabold">
+              <span className="block">Smarter hotel systems.</span>{" "}
+              <span className="block text-signal">Better web applications.</span>
+            </h1>
+            <p className="editorial-intro mt-4 max-w-md text-base leading-relaxed sm:text-lg">
+              Practical guides on hotel PMS, ERP and custom web development from Sri Lanka.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a href="#guides-title" className="editorial-button">
+                Explore the guides <ArrowRight className="size-4" aria-hidden />
+              </a>
+              <Link to="/articles" className="editorial-outline-button">
+                Browse articles
+              </Link>
+            </div>
+          </div>
+          <figure className="editorial-hero-visual">
+            <img
+              src="/images/editorial-workspace-800.webp"
+              srcSet={workspaceImage.srcset}
+              sizes="(min-width: 1216px) 495px, (min-width: 1024px) 42vw, (min-width: 640px) 672px, calc(100vw - 40px)"
+              width={workspaceImage.width}
+              height={workspaceImage.height}
+              alt={workspaceImage.alt}
+              fetchPriority="high"
+            />
+          </figure>
         </div>
       </header>
 

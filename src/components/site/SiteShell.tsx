@@ -11,7 +11,7 @@ function Logo() {
       className="shrink-0 whitespace-nowrap font-display text-lg font-extrabold tracking-tight sm:text-xl"
       aria-label="ITServiceLK Blog home"
     >
-      {ORG_NAME} <span className="font-medium text-teal-200">/ Blog</span>
+      {ORG_NAME} <span className="font-medium text-[var(--editorial-accent)]">/ Blog</span>
     </Link>
   );
 }
@@ -110,7 +110,7 @@ export function SiteHeader() {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-0.5 sm:gap-1 md:border-l md:border-white/20 md:pl-3">
+          <div className="flex items-center gap-0.5 sm:gap-1 md:border-l md:border-[var(--editorial-line)] md:pl-3">
             <button
               ref={searchButton}
               type="button"
@@ -145,13 +145,17 @@ export function SiteHeader() {
           </div>
           <a
             href={MAIN_SITE_URL}
-            className="editorial-text-link hidden border-l border-white/20 pl-4 text-teal-200 md:inline-flex"
+            className="editorial-text-link hidden border-l border-[var(--editorial-line)] pl-4 text-[var(--editorial-accent)] md:inline-flex"
           >
             Main site <ArrowUpRight className="size-4" aria-hidden />
           </a>
         </div>
       </div>
-      <div id="blog-header-search" hidden={panel !== "search"} className="border-t border-white/15">
+      <div
+        id="blog-header-search"
+        hidden={panel !== "search"}
+        className="border-t border-[var(--editorial-line)]"
+      >
         {panel === "search" && (
           <div className="container-blog py-3">
             <div className="ml-auto max-w-md">
@@ -163,7 +167,7 @@ export function SiteHeader() {
       <div
         id="blog-mobile-nav"
         hidden={panel !== "menu"}
-        className="border-t border-white/15 md:hidden"
+        className="border-t border-[var(--editorial-line)] md:hidden"
       >
         <nav aria-label="Mobile" className="container-blog grid py-2">
           {nav.map((item) => (
@@ -176,7 +180,10 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <a href={MAIN_SITE_URL} className="editorial-text-link py-3 text-teal-200">
+          <a
+            href={MAIN_SITE_URL}
+            className="editorial-text-link py-3 text-[var(--editorial-accent)]"
+          >
             Main site <ArrowUpRight className="size-4" aria-hidden />
           </a>
         </nav>

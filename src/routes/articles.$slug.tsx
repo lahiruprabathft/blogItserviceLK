@@ -146,7 +146,7 @@ function ArticlePage() {
   return (
     <SiteShell>
       <article className="container-blog py-8 sm:py-12">
-        <header className="border-b border-border pb-6">
+        <header className="editorial-article-heading border-b border-border pb-6">
           <nav aria-label="Breadcrumb" className="mb-5 text-sm text-muted-foreground">
             <ol className="flex flex-wrap items-center gap-2">
               <li>

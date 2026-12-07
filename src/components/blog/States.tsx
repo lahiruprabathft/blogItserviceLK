@@ -57,14 +57,10 @@ export function PageHeader({
 }) {
   return (
     <header className="editorial-masthead border-b">
-      <div className="masthead-blueprint" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
+      <div className="editorial-pattern" aria-hidden="true" />
       <div className="container-blog relative py-10 sm:py-14">
         {eyebrow && (
-          <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-teal-200">
+          <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-signal">
             {eyebrow}
           </p>
         )}
@@ -72,7 +68,7 @@ export function PageHeader({
           {title}
         </h1>
         {children && (
-          <div className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+          <div className="mt-4 max-w-2xl text-base leading-relaxed editorial-intro sm:text-lg">
             {children}
           </div>
         )}

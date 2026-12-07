@@ -1,14 +1,14 @@
-
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import type { NitroConfig } from "nitro/types";
+
+const nitro = {
+  preset: "node-server",
+  compressPublicAssets: { gzip: true, brotli: true },
+} satisfies Pick<NitroConfig, "preset" | "compressPublicAssets">;
 
 export default defineConfig({
-  // Use a Node.js server build for SmartASP.NET
-  nitro: {
-    preset: "node-server",
-  },
-
+  nitro,
   tanstackStart: {
-    // Keep your existing custom server entry
     server: { entry: "server" },
   },
 });

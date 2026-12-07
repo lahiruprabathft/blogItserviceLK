@@ -93,8 +93,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: SITE_NAME },
       { name: "author", content: ORG_NAME },
-      { name: "theme-color", content: "#faf8f3", media: "(prefers-color-scheme: light)" },
-      { name: "theme-color", content: "#14161c", media: "(prefers-color-scheme: dark)" },
+      { name: "theme-color", content: "#f8f8f2", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#0c1c29", media: "(prefers-color-scheme: dark)" },
       { name: "format-detection", content: "telephone=no" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: SITE_NAME },
@@ -109,15 +109,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         title: `${SITE_NAME} RSS`,
         href: "/rss.xml",
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       ...(apiOrigin
         ? [{ rel: "preconnect", href: apiOrigin, crossOrigin: "anonymous" as const }]
         : []),
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
