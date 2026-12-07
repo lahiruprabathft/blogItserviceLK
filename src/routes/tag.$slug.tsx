@@ -8,7 +8,9 @@ import { ApiError, tagQuery, postsQuery } from "@/lib/api";
 import { SITE_NAME } from "@/lib/config";
 import { seo } from "@/lib/seo";
 
-interface Search { page?: number | undefined }
+interface Search {
+  page?: number | undefined;
+}
 
 export const Route = createFileRoute("/tag/$slug")({
   validateSearch: (s: Record<string, unknown>): Search => {
@@ -28,12 +30,25 @@ export const Route = createFileRoute("/tag/$slug")({
       throw e;
     }
   },
-  head: ({ loaderData, params }) =>
+  head: ({ loaderData, params, match }) =>
     loaderData
-      ? seo({ title: `Articles tagged ${loaderData.name}`, description: `Articles tagged ${loaderData.name} from the ${SITE_NAME}.`, path: `/tag/${params.slug}` })
-      : { meta: [{ title: `Tag unavailable | ${SITE_NAME}` }, { name: "robots", content: "noindex" }] },
+      ? seo({
+          title: `Articles tagged ${loaderData.name}`,
+          description: `Articles tagged ${loaderData.name} from the ${SITE_NAME}.`,
+          path: `/tag/${params.slug}${match.search.page ? `?page=${match.search.page}` : ""}`,
+        })
+      : {
+          meta: [
+            { title: `Tag unavailable | ${SITE_NAME}` },
+            { name: "robots", content: "noindex" },
+          ],
+        },
   component: TagPage,
-  errorComponent: ({ error, reset }) => <SiteShell><LoadError error={error} reset={reset} /></SiteShell>,
+  errorComponent: ({ error, reset }) => (
+    <SiteShell>
+      <LoadError error={error} reset={reset} />
+    </SiteShell>
+  ),
 });
 
 function TagPage() {
@@ -44,13 +59,22 @@ function TagPage() {
   return (
     <SiteShell>
       <PageHeader eyebrow="Tag" title={tag.name}></PageHeader>
-      <section className="container-blog py-14" aria-label={`${tag.name} articles`}>
+      <section className="container-blog py-9 sm:py-12" aria-label={`${tag.name} articles`}>
         {data.data.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.data.map((p) => <PostCard key={p.id} post={p} headingLevel="h2" />)}</div>
+          <div className="grid gap-x-6 lg:grid-cols-2">
+            {data.data.map((p) => (
+              <PostCard key={p.id} post={p} headingLevel="h2" layout="row" />
+            ))}
+          </div>
         ) : (
           <EmptyState title="No articles in this tag yet" />
         )}
-        <Pager page={data.meta.page} totalPages={data.meta.totalPages} to="/tag/$slug" params={{ slug }} />
+        <Pager
+          page={data.meta.page}
+          totalPages={data.meta.totalPages}
+          to="/tag/$slug"
+          params={{ slug }}
+        />
       </section>
     </SiteShell>
   );

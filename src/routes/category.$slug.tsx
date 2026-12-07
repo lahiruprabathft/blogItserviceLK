@@ -8,7 +8,9 @@ import { ApiError, categoryQuery, postsQuery } from "@/lib/api";
 import { SITE_NAME } from "@/lib/config";
 import { seo } from "@/lib/seo";
 
-interface Search { page?: number | undefined }
+interface Search {
+  page?: number | undefined;
+}
 
 export const Route = createFileRoute("/category/$slug")({
   validateSearch: (s: Record<string, unknown>): Search => {
@@ -28,12 +30,26 @@ export const Route = createFileRoute("/category/$slug")({
       throw e;
     }
   },
-  head: ({ loaderData, params }) =>
+  head: ({ loaderData, params, match }) =>
     loaderData
-      ? seo({ title: `${loaderData.name} articles`, description: loaderData.description || `Articles about ${loaderData.name} from the ${SITE_NAME}.`, path: `/category/${params.slug}` })
-      : { meta: [{ title: `Topic unavailable | ${SITE_NAME}` }, { name: "robots", content: "noindex" }] },
+      ? seo({
+          title: `${loaderData.name} articles`,
+          description:
+            loaderData.description || `Articles about ${loaderData.name} from the ${SITE_NAME}.`,
+          path: `/category/${params.slug}${match.search.page ? `?page=${match.search.page}` : ""}`,
+        })
+      : {
+          meta: [
+            { title: `Topic unavailable | ${SITE_NAME}` },
+            { name: "robots", content: "noindex" },
+          ],
+        },
   component: CategoryPage,
-  errorComponent: ({ error, reset }) => <SiteShell><LoadError error={error} reset={reset} /></SiteShell>,
+  errorComponent: ({ error, reset }) => (
+    <SiteShell>
+      <LoadError error={error} reset={reset} />
+    </SiteShell>
+  ),
 });
 
 function CategoryPage() {
@@ -43,14 +59,25 @@ function CategoryPage() {
   const { data } = useSuspenseQuery(postsQuery({ category: slug, page }));
   return (
     <SiteShell>
-      <PageHeader eyebrow="Topic" title={category.name}>{category.description}</PageHeader>
-      <section className="container-blog py-14" aria-label={`${category.name} articles`}>
+      <PageHeader eyebrow="Topic" title={category.name}>
+        {category.description}
+      </PageHeader>
+      <section className="container-blog py-9 sm:py-12" aria-label={`${category.name} articles`}>
         {data.data.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.data.map((p) => <PostCard key={p.id} post={p} headingLevel="h2" />)}</div>
+          <div className="grid gap-x-6 lg:grid-cols-2">
+            {data.data.map((p) => (
+              <PostCard key={p.id} post={p} headingLevel="h2" layout="row" />
+            ))}
+          </div>
         ) : (
           <EmptyState title="No articles in this topic yet" />
         )}
-        <Pager page={data.meta.page} totalPages={data.meta.totalPages} to="/category/$slug" params={{ slug }} />
+        <Pager
+          page={data.meta.page}
+          totalPages={data.meta.totalPages}
+          to="/category/$slug"
+          params={{ slug }}
+        />
       </section>
     </SiteShell>
   );

@@ -19,18 +19,30 @@ export function Pager({ page, totalPages, to, params, search = {} }: Props) {
     else if (pages[pages.length - 1] !== "…") pages.push("…");
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const linkFor = (p: number): any => ({ to, params, search: { ...search, page: p === 1 ? undefined : p } });
-  const base = "inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-border px-3 text-sm font-medium transition-colors";
+  const linkFor = (p: number): any => ({
+    to,
+    params,
+    search: { ...search, page: p === 1 ? undefined : p },
+  });
+  const base =
+    "inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-border px-3 text-sm font-medium transition-colors";
   return (
     <nav aria-label="Pagination" className="mt-14 flex flex-wrap items-center justify-center gap-2">
       {page > 1 && (
-        <Link {...linkFor(page - 1)} rel="prev" className={`${base} hover:border-signal hover:text-signal`}>
-          <ChevronLeft className="size-4" aria-hidden /><span className="sr-only">Previous page</span>
+        <Link
+          {...linkFor(page - 1)}
+          rel="prev"
+          className={`${base} hover:border-signal hover:text-signal`}
+        >
+          <ChevronLeft className="size-4" aria-hidden />
+          <span className="sr-only">Previous page</span>
         </Link>
       )}
       {pages.map((p, i) =>
         p === "…" ? (
-          <span key={`e${i}`} className="px-2 text-muted-foreground">…</span>
+          <span key={`e${i}`} className="px-2 text-muted-foreground">
+            …
+          </span>
         ) : (
           <Link
             key={p}
@@ -43,8 +55,13 @@ export function Pager({ page, totalPages, to, params, search = {} }: Props) {
         ),
       )}
       {page < totalPages && (
-        <Link {...linkFor(page + 1)} rel="next" className={`${base} hover:border-signal hover:text-signal`}>
-          <ChevronRight className="size-4" aria-hidden /><span className="sr-only">Next page</span>
+        <Link
+          {...linkFor(page + 1)}
+          rel="next"
+          className={`${base} hover:border-signal hover:text-signal`}
+        >
+          <ChevronRight className="size-4" aria-hidden />
+          <span className="sr-only">Next page</span>
         </Link>
       )}
     </nav>

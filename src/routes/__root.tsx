@@ -14,28 +14,29 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { themeInitScript } from "@/components/theme";
+import { SiteShell } from "@/components/site/SiteShell";
 import { Toaster } from "@/components/ui/sonner";
 import { API_URL, ORG_NAME, SITE_NAME } from "@/lib/config";
 
 function NotFoundComponent() {
   return (
-    <div className="bg-grid flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <p className="font-display text-8xl font-extrabold text-signal">404</p>
-        <h1 className="mt-4 text-2xl font-bold text-foreground">This page wandered off</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The article or page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <Link to="/" className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
-            Blog home
-          </Link>
-          <Link to="/articles" className="rounded-full border border-border px-5 py-2 text-sm font-semibold hover:bg-secondary">
-            All articles
-          </Link>
+    <SiteShell>
+      <div className="container-blog py-14 md:py-20">
+        <div className="mx-auto max-w-xl border-t border-border pt-7">
+          <p className="font-mono text-sm font-bold text-signal">HTTP 404</p>
+          <h1 className="mt-3 text-4xl font-extrabold md:text-5xl">Page not found</h1>
+          <p className="mt-3 text-muted-foreground">The article or page may have moved.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-5">
+            <Link to="/articles" className="editorial-button">
+              All articles
+            </Link>
+            <Link to="/" className="editorial-text-link text-signal">
+              Blog home
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </SiteShell>
   );
 }
 
@@ -49,7 +50,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">This page didn't load</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          This page didn't load
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
@@ -76,7 +79,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 const apiOrigin = (() => {
-  try { return new URL(API_URL).origin; } catch { return null; }
+  try {
+    return new URL(API_URL).origin;
+  } catch {
+    return null;
+  }
 })();
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -96,10 +103,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "alternate", type: "application/rss+xml", title: `${SITE_NAME} RSS`, href: "/rss.xml" },
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: `${SITE_NAME} RSS`,
+        href: "/rss.xml",
+      },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      ...(apiOrigin ? [{ rel: "preconnect", href: apiOrigin, crossOrigin: "anonymous" as const }] : []),
+      ...(apiOrigin
+        ? [{ rel: "preconnect", href: apiOrigin, crossOrigin: "anonymous" as const }]
+        : []),
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap",

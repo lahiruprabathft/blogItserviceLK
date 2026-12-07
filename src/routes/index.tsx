@@ -2,11 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
-import { CategoryPill, PostCard, PostMeta, PostRow } from "@/components/blog/PostCard";
-import { CoverFallback, ResponsiveImage } from "@/components/blog/ResponsiveImage";
+import { PostCard } from "@/components/blog/PostCard";
+import { GuideDirectory } from "@/components/blog/GuideDirectory";
 import { EmptyState, LoadError } from "@/components/blog/States";
-import { categoriesQuery, postsQuery, type PostSummary } from "@/lib/api";
-import { MAIN_SITE_URL, ORG_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, absoluteUrl } from "@/lib/config";
+import { categoriesQuery, postsQuery } from "@/lib/api";
+import {
+  MAIN_SITE_URL,
+  ORG_NAME,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from "@/lib/config";
 import { jsonLd, seo } from "@/lib/seo";
 
 const latestQ = postsQuery({ limit: 10 });
@@ -20,7 +27,11 @@ export const Route = createFileRoute("/")({
       queryClient.ensureQueryData(categoriesQuery()),
     ]),
   head: () => ({
-    ...seo({ title: `${SITE_NAME} — ${SITE_TAGLINE}`, description: SITE_DESCRIPTION, path: "/" }),
+    ...seo({
+      title: "Hotel Technology & Web Development | ITServiceLK Blog",
+      description: SITE_DESCRIPTION,
+      path: "/",
+    }),
     scripts: [
       jsonLd({
         "@context": "https://schema.org",
@@ -34,142 +45,134 @@ export const Route = createFileRoute("/")({
             publisher: { "@id": `${MAIN_SITE_URL}/#organization` },
             potentialAction: {
               "@type": "SearchAction",
-              target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl("/articles")}?q={search_term_string}` },
+              target: {
+                "@type": "EntryPoint",
+                urlTemplate: `${absoluteUrl("/articles")}?q={search_term_string}`,
+              },
               "query-input": "required name=search_term_string",
             },
           },
-          { "@type": "Organization", "@id": `${MAIN_SITE_URL}/#organization`, name: ORG_NAME, url: MAIN_SITE_URL },
-          { "@type": "Blog", "@id": `${SITE_URL}/#blog`, url: SITE_URL, name: SITE_NAME, publisher: { "@id": `${MAIN_SITE_URL}/#organization` } },
+          {
+            "@type": "Organization",
+            "@id": `${MAIN_SITE_URL}/#organization`,
+            name: ORG_NAME,
+            url: MAIN_SITE_URL,
+          },
+          {
+            "@type": "Blog",
+            "@id": `${SITE_URL}/#blog`,
+            url: SITE_URL,
+            name: SITE_NAME,
+            publisher: { "@id": `${MAIN_SITE_URL}/#organization` },
+          },
         ],
       }),
     ],
   }),
   component: Home,
   errorComponent: ({ error, reset }) => (
-    <SiteShell><LoadError error={error} reset={reset} /></SiteShell>
+    <SiteShell>
+      <LoadError error={error} reset={reset} />
+    </SiteShell>
   ),
 });
-
-function Hero({ lead, side }: { lead: PostSummary; side: PostSummary[] }) {
-  return (
-    <section aria-labelledby="hero-title" className="bg-grid border-b border-border">
-      <div className="container-blog grid gap-10 py-10 md:py-16 lg:grid-cols-[1.6fr_1fr]">
-        <article className="group relative">
-          <div className="aspect-[16/9] overflow-hidden rounded-3xl bg-muted shadow-lift">
-            {lead.cover ? (
-              <ResponsiveImage media={lead.cover} priority sizes="(min-width: 1024px) 720px, 100vw" className="transition-transform duration-700 group-hover:scale-[1.03]" />
-            ) : (
-              <CoverFallback title={lead.title} />
-            )}
-          </div>
-          <div className="mt-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-signal">{lead.featured ? "Featured" : "Latest"}</span>
-              <CategoryPill post={lead} />
-            </div>
-            <h1 id="hero-title" className="text-3xl font-extrabold leading-[1.08] md:text-5xl">
-              <Link to="/articles/$slug" params={{ slug: lead.slug }} className="after:absolute after:inset-0 hover:text-signal">
-                {lead.title}
-              </Link>
-            </h1>
-            <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">{lead.excerpt}</p>
-            <PostMeta post={lead} className="text-sm" />
-          </div>
-        </article>
-        <aside aria-label="More highlights" className="flex flex-col">
-          <h2 className="border-b-2 border-foreground pb-3 font-sans text-xs font-bold uppercase tracking-[0.2em]">Don't miss</h2>
-          <div className="divide-y divide-border">
-            {side.map((p, i) => <PostRow key={p.id} post={p} index={i} />)}
-          </div>
-          <Link to="/articles" className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-signal hover:gap-3">
-            Browse every article <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </aside>
-      </div>
-    </section>
-  );
-}
 
 function Home() {
   const { data: latest } = useSuspenseQuery(latestQ);
   const { data: featured } = useSuspenseQuery(featuredQ);
   const { data: categories } = useSuspenseQuery(categoriesQuery());
 
-  const posts = latest.data;
-  if (!posts.length) {
-    return (
-      <SiteShell>
-        <div className="container-blog py-24">
-          <h1 className="sr-only">{SITE_NAME}</h1>
-          <EmptyState title="The first article is on its way">
-            We're writing practical guides on IT, hospitality systems and software. Check back soon or visit{" "}
-            <a href={MAIN_SITE_URL} className="text-signal underline">{ORG_NAME}</a>.
-          </EmptyState>
-        </div>
-      </SiteShell>
-    );
-  }
-
-  const lead = (featured.data[0] ?? posts[0]) as PostSummary;
-  const sideIds = new Set([lead.id]);
-  const side = [...featured.data.slice(1), ...posts].filter((p) => (sideIds.has(p.id) ? false : (sideIds.add(p.id), true))).slice(0, 4);
-  const shown = new Set([lead.id, ...side.map((p) => p.id)]);
-  const grid = posts.filter((p) => !shown.has(p.id)).slice(0, 6);
-  const topics = categories.filter((c) => (c.postCount ?? 0) > 0);
+  const featuredIds = new Set(featured.data.map((post) => post.id));
+  const highlights = [
+    ...featured.data,
+    ...latest.data.filter((post) => !featuredIds.has(post.id)),
+  ].slice(0, 3);
+  const [lead, ...supporting] = highlights;
+  const highlightedIds = new Set(highlights.map((post) => post.id));
+  const recent = latest.data.filter((post) => !highlightedIds.has(post.id)).slice(0, 5);
+  const tags = [...highlights, ...latest.data].flatMap((post) => post.tags ?? []);
 
   return (
     <SiteShell>
-      <Hero lead={lead} side={side} />
+      <header className="editorial-masthead">
+        <div className="masthead-blueprint" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="container-blog relative py-12 sm:py-16">
+          <h1 className="max-w-[19ch] text-4xl font-extrabold leading-[1.04] sm:text-6xl">
+            Hotel Technology &amp; Web Development
+          </h1>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-200 sm:text-lg">
+            Practical guides on hotel systems and custom software from Sri Lanka.
+          </p>
+          <Link to="/articles" className="editorial-text-link mt-5 text-teal-200">
+            Browse articles <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+      </header>
 
-      {topics.length > 0 && (
-        <nav aria-label="Topics" className="border-b border-border">
-          <div className="container-blog flex items-center gap-2 overflow-x-auto py-4 [scrollbar-width:none]">
-            <span className="mr-2 shrink-0 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Topics</span>
-            {topics.map((c) => (
-              <Link
-                key={c.id}
-                to="/category/$slug"
-                params={{ slug: c.slug }}
-                className="shrink-0 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium transition-colors hover:border-signal hover:text-signal"
-              >
-                {c.name} <span className="text-muted-foreground">{c.postCount}</span>
-              </Link>
-            ))}
-          </div>
-        </nav>
-      )}
-
-      {grid.length > 0 && (
-        <section aria-labelledby="latest-title" className="container-blog py-16">
-          <div className="mb-8 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-signal">Fresh off the desk</p>
-              <h2 id="latest-title" className="mt-2 text-3xl font-extrabold md:text-4xl">Latest articles</h2>
+      <div className="container-blog space-y-12 py-9 md:space-y-14 md:py-12">
+        <section aria-labelledby="featured-title">
+          <h2 id="featured-title" className="editorial-section-title">
+            Featured articles
+          </h2>
+          {lead ? (
+            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+              <PostCard post={lead} layout="lead" />
+              {supporting.length > 0 && (
+                <div className="grid content-start gap-5 sm:grid-cols-2 lg:grid-cols-1">
+                  {supporting.map((post) => (
+                    <PostCard key={post.id} post={post} layout="feature" />
+                  ))}
+                </div>
+              )}
             </div>
-            <Link to="/articles" className="hidden items-center gap-2 text-sm font-semibold hover:text-signal sm:inline-flex">
-              View all <ArrowRight className="size-4" aria-hidden />
+          ) : (
+            <EmptyState title="The first article is on its way" />
+          )}
+        </section>
+
+        <section aria-labelledby="guides-title">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="guides-title" className="editorial-section-title flex-1">
+              Explore the guides
+            </h2>
+            <Link to="/topics" className="editorial-text-link text-signal">
+              All topics <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {grid.map((p) => <PostCard key={p.id} post={p} />)}
+          <div className="mt-5">
+            <GuideDirectory categories={categories} tags={tags} />
           </div>
         </section>
-      )}
 
-      <section aria-labelledby="cta-title" className="container-blog">
-        <div className="relative overflow-hidden rounded-3xl bg-primary px-8 py-12 text-primary-foreground md:px-14 md:py-16">
-          <div className="bg-grid absolute inset-0 opacity-40" aria-hidden />
-          <div className="relative grid items-center gap-6 md:grid-cols-[1.5fr_auto]">
-            <div>
-              <h2 id="cta-title" className="text-3xl font-extrabold md:text-4xl">Need help with your IT or hotel systems?</h2>
-              <p className="mt-3 max-w-xl opacity-80">The {ORG_NAME} team designs, installs and supports the technology behind growing businesses.</p>
+        {recent.length > 0 && (
+          <section aria-labelledby="latest-title">
+            <h2 id="latest-title" className="editorial-section-title">
+              Latest articles
+            </h2>
+            <div className="mt-3">
+              {recent.map((post) => (
+                <PostCard key={post.id} post={post} layout="row" />
+              ))}
             </div>
-            <a href={MAIN_SITE_URL} className="inline-flex items-center justify-center gap-2 rounded-full bg-signal px-6 py-3 font-semibold text-signal-foreground transition-transform hover:-translate-y-0.5">
-              Talk to {ORG_NAME} <ArrowRight className="size-4" aria-hidden />
-            </a>
-          </div>
-        </div>
-      </section>
+          </section>
+        )}
+
+        <section
+          aria-labelledby="project-title"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-md bg-signal-soft px-5 py-5 sm:px-7"
+        >
+          <h2 id="project-title" className="text-xl font-bold">
+            Planning a web or hotel IT project?
+          </h2>
+          <a href={`${MAIN_SITE_URL}/contact`} className="editorial-button">
+            Talk to ITServiceLK <ArrowRight className="size-4" aria-hidden />
+          </a>
+        </section>
+      </div>
     </SiteShell>
   );
 }

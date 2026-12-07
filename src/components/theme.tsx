@@ -12,7 +12,11 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
     document.documentElement.style.colorScheme = next ? "dark" : "light";
-    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch { /* storage blocked */ }
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      /* storage blocked */
+    }
     setDark(next);
   };
 
@@ -21,7 +25,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      className={`inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-signal hover:text-signal ${className}`}
+      className={
+        className ||
+        "inline-flex size-9 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:border-signal hover:text-signal"
+      }
     >
       {dark ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
     </button>
